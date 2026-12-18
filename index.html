@@ -115,6 +115,12 @@ th.lagth .lagbadge{display:block;margin-top:3px;background:var(--pur);color:#fff
 .bx-nah span{flex:1;}
 .bx-nas{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--t3);padding-left:15px;line-height:1.55;}
 .bx-nas b{color:var(--t1);}
+
+.bxlegend button{transition:background .12s,opacity .12s,border-color .12s;}
+.bxlegend.hs button:not(.on){opacity:.5;}
+.bxlegend button.on{font-weight:700;box-shadow:0 1px 4px rgba(15,23,42,.28);}
+.bxlegend button.on::before{content:'✓ ';margin-right:2px;}
+.bxlegend button.on i{background:rgba(255,255,255,.9)!important;box-shadow:0 0 0 1px rgba(15,23,42,.25);}
 .bxlegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
 .bxgrp{display:grid;grid-template-columns:92px 1fr;gap:10px;margin-bottom:12px;}
 .bxband{all:unset;box-sizing:border-box;cursor:pointer;background:var(--gc);color:#fff;border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;font-family:'Sarabun',sans-serif;-webkit-tap-highlight-color:transparent;}
@@ -287,7 +293,7 @@ tr.grand td{background:#C8D9F5 !important;font-weight:700;color:#0F2B6F;border-t
     <label>ประเภทสัญญา:</label><select id="ov-ctype" onchange="renOv()"><option value="">ทั้งหมด</option></select>
     <label>การค้ำประกัน:</label><select id="ov-guarantee" onchange="renOv()"><option value="">ทั้งหมด</option></select>
     <label>การซ่อม:</label><select id="ov-confirm" onchange="renOv()"><option value="">ทั้งหมด</option></select>
-    <label>สถานะซ่อมปัจจุบัน:</label><select id="ov-cur" onchange="renOv()"><option value="">ทั้งหมด</option></select>
+    <label>สถานะซ่อมปัจจุบัน:</label><select id="ov-cur" onchange="LGSEL.ov.clear();renOv()"><option value="">ทั้งหมด</option></select>
     <label>NEXT_CUSTCARE:</label><select id="ov-next" onchange="renOv()"><option value="">ทั้งหมด</option></select>
     <label>ปรับสรุปการ UPDATE:</label><select id="ov-upd" onchange="renOv()"><option value="">ทั้งหมด</option></select>
     <label>ช่วงวันรอจัดหาผู้รับจ้าง:</label><select id="ov-ck09" onchange="renOv()"><option value="">ทั้งหมด</option></select>
@@ -372,7 +378,7 @@ tr.grand td{background:#C8D9F5 !important;font-weight:700;color:#0F2B6F;border-t
   </div>
   <div class="frow frow-more" id="ovna-more" style="display:none;">
 <label>ประเภทสัญญา:</label><select id="ovna-ctype" onchange="renOvNA()"><option value="">ทั้งหมด</option></select>
-    <label>ปรับสรุปการ UPDATE:</label><select id="ovna-upd" onchange="renOvNA()"><option value="">ทั้งหมด</option></select>
+    <label>ปรับสรุปการ UPDATE:</label><select id="ovna-upd" onchange="LGSEL.ovna.clear();renOvNA()"><option value="">ทั้งหมด</option></select>
     <label>ช่วงวันรอจัดหาผู้รับจ้าง:</label><select id="ovna-ck09" onchange="renOvNA()"><option value="">ทั้งหมด</option></select>
     <label>วันค้างสถานะ:</label><select id="ovna-lag" onchange="renOvNA()"><option value="">ทั้งหมด</option><option value="1-30">0-30 วัน</option><option value="31-60">31-60 วัน</option><option value="61-90">61-90 วัน</option><option value="90+">เกิน 90 วัน</option></select>
     <label>วันค้างสถานะซ่อมหลังสุด:</label><select id="ovna-cklag" onchange="renOvNA()"><option value="">ทั้งหมด</option><option value="never">ไม่เคยซ่อม</option><option value="1-30">0-30 วัน</option><option value="31-60">31-60 วัน</option><option value="61-90">61-90 วัน</option><option value="90+">เกิน 90 วัน</option></select>
@@ -442,7 +448,7 @@ tr.grand td{background:#C8D9F5 !important;font-weight:700;color:#0F2B6F;border-t
   <div class="frow frow-more" id="na-more" style="display:none;">
 <label>ประเภทสัญญา:</label><select id="na-ctype" onchange="renNA()"><option value="">ทั้งหมด</option></select>
     <label>หมายเหตุ:</label><select id="na-note" onchange="renNA()"><option value="">ทั้งหมด</option><option value="has">มีหมายเหตุ</option><option value="none">ไม่มีหมายเหตุ</option></select>
-    <label>ปรับสรุปการ UPDATE:</label><select id="na-upd" onchange="renNA()"><option value="">ทั้งหมด</option></select>
+    <label>ปรับสรุปการ UPDATE:</label><select id="na-upd" onchange="LGSEL.na.clear();renNA()"><option value="">ทั้งหมด</option></select>
     <label>ช่วงวันรอจัดหาผู้รับจ้าง:</label><select id="na-ck09" onchange="renNA()"><option value="">ทั้งหมด</option></select>
     <label>วันค้างสถานะ:</label><select id="na-lag" onchange="renNA()"><option value="">ทั้งหมด</option><option value="1-30">0-30 วัน</option><option value="31-60">31-60 วัน</option><option value="61-90">61-90 วัน</option><option value="90+">เกิน 90 วัน</option></select>
     <label>วันค้างสถานะซ่อมหลังสุด:</label><select id="na-cklag" onchange="renNA()"><option value="">ทั้งหมด</option><option value="never">ไม่เคยซ่อม</option><option value="1-30">0-30 วัน</option><option value="31-60">31-60 วัน</option><option value="61-90">61-90 วัน</option><option value="90+">เกิน 90 วัน</option></select>
@@ -524,7 +530,7 @@ tr.grand td{background:#C8D9F5 !important;font-weight:700;color:#0F2B6F;border-t
 <label>ประเภทสัญญา:</label><select id="mna-ctype" onchange="renMNA()"><option value="">ทั้งหมด</option></select>
     <label>การค้ำประกัน:</label><select id="mna-guarantee" onchange="renMNA()"><option value="">ทั้งหมด</option></select>
     <label>การซ่อม:</label><select id="mna-confirm" onchange="renMNA()"><option value="">ทั้งหมด</option></select>
-    <label>สถานะซ่อมปัจจุบัน:</label><select id="mna-cur" onchange="renMNA()"><option value="">ทั้งหมด</option></select>
+    <label>สถานะซ่อมปัจจุบัน:</label><select id="mna-cur" onchange="LGSEL.mna.clear();renMNA()"><option value="">ทั้งหมด</option></select>
     <label title="ค่าจากชีต หน่วยอื่นไม่ดำเนินงาน (หน่วยงานอื่นระบุเอง)">หน่วยงานอื่น(NextCustcare):</label><select id="mna-oth" onchange="renMNA()"><option value="">ทั้งหมด</option></select>
     <label title="สถานะถัดไปที่ join จาก AF">NEXT_CUSTCARE:</label><select id="mna-next" onchange="renMNA()"><option value="">ทั้งหมด</option></select>
     <label>ปรับสรุปการ UPDATE:</label><select id="mna-upd" onchange="renMNA()"><option value="">ทั้งหมด</option></select>
@@ -962,7 +968,7 @@ function ovFiltered(skipBP){
   const d=getV('ov-dept'),b=skipBP?'':getV('ov-bp'),p=getV('ov-proj'),ct=getV('ov-ctype');
   const g=getV('ov-guarantee'),cf=getV('ov-confirm'),cur=getV('ov-cur'),upd=getV('ov-upd');
   const ck9=getV('ov-ck09'),lag=getV('ov-lag'),ck=getV('ov-ck'),cklag=getV('ov-cklag'),note=getV('ov-note');
-  return AF.filter(x=>inLagRangeStrict(contractDateLagDays(x),getV('ov-cdlag'))&&inDateRange(x.contract_date,getV('ov-cdate'))&&inLagRangeStrict(reqLagDays(x),getV('ov-rqlag'))&&(!d||x.dept===d)&&(!b||x.bp===b)&&(skipBP||!ovSelBP.size||ovSelBP.has(x.bp))&&(!p||x.proj===p)&&(!ct||x.contract_type===ct)&&(!ovStatFilter||x.status===ovStatFilter)&&(!g||x.guarantee===g)&&(!cf||x.confirm_flag===cf)&&(!cur||(cur===DONE_MERGED?(x.update==='ดำเนินการเสร็จสิ้น'||x.update==='ขอเบิกเงินค่าจ้าง'):curStage(x)===cur))&&(!upd||x.update===upd)&&(!ck9||x.ck_aging09===ck9)&&inLagRangeStrict(statusLagDays(x),lag)&&(!ck||ckStatus(x)===ck)&&inCkLagRange(ckLagValue(x),cklag)&&(!note||(note==='มีหมายเหตุ'?Boolean(x.note):!x.note))&&(!getV('ov-next')||x.next_custcare===getV('ov-next'))&&(!getV('ov-doc1')||(getV('ov-doc1')==='มี'?Boolean(x.doc_no1):!x.doc_no1))&&(!getV('ov-doc2')||(getV('ov-doc2')==='มี'?Boolean(x.doc_no2):!x.doc_no2)));
+  return AF.filter(x=>inLagRangeStrict(contractDateLagDays(x),getV('ov-cdlag'))&&inDateRange(x.contract_date,getV('ov-cdate'))&&inLagRangeStrict(reqLagDays(x),getV('ov-rqlag'))&&(!d||x.dept===d)&&(!b||x.bp===b)&&(skipBP||!ovSelBP.size||ovSelBP.has(x.bp))&&(!p||x.proj===p)&&(!LGSEL.ov.size||LGSEL.ov.has(lgKey('ov',x)))&&(!ct||x.contract_type===ct)&&(!ovStatFilter||x.status===ovStatFilter)&&(!g||x.guarantee===g)&&(!cf||x.confirm_flag===cf)&&(!cur||(cur===DONE_MERGED?(x.update==='ดำเนินการเสร็จสิ้น'||x.update==='ขอเบิกเงินค่าจ้าง'):curStage(x)===cur))&&(!upd||x.update===upd)&&(!ck9||x.ck_aging09===ck9)&&inLagRangeStrict(statusLagDays(x),lag)&&(!ck||ckStatus(x)===ck)&&inCkLagRange(ckLagValue(x),cklag)&&(!note||(note==='มีหมายเหตุ'?Boolean(x.note):!x.note))&&(!getV('ov-next')||x.next_custcare===getV('ov-next'))&&(!getV('ov-doc1')||(getV('ov-doc1')==='มี'?Boolean(x.doc_no1):!x.doc_no1))&&(!getV('ov-doc2')||(getV('ov-doc2')==='มี'?Boolean(x.doc_no2):!x.doc_no2)));
 }
 function ovDeptChange(){
   ovSelBP.clear();
@@ -979,7 +985,7 @@ function ovBPChange(){
   updSel('ov-proj',uniq(base,'proj'),'');
   renOv();
 }
-function ovClear(){setV('ov-cdlag','');setV('ov-cdate','');setV('ov-rqlag','');setV('ov-doc1','');setV('ov-doc2','');setV('ov-next','');
+function ovClear(){LGSEL.ov.clear();setV('ov-cdlag','');setV('ov-cdate','');setV('ov-rqlag','');setV('ov-doc1','');setV('ov-doc2','');setV('ov-next','');
   setV('ov-dept','');setV('ov-bp','');setV('ov-proj','');setV('ov-ctype','');
   setV('ov-guarantee','');setV('ov-confirm','');setV('ov-cur','');setV('ov-upd','');
   setV('ov-ck09','');setV('ov-lag','');setV('ov-ck','');setV('ov-cklag','');setV('ov-note','');
@@ -989,6 +995,7 @@ function ovClear(){setV('ov-cdlag','');setV('ov-cdate','');setV('ov-rqlag','');s
   renOv();
 }
 function ovKpiClick(stat,fld){
+  LGSEL.ov.clear();
   if(fld==='update'){
     setV('ov-cur',getV('ov-cur')===stat?'':stat);
   }else{
@@ -1001,6 +1008,56 @@ function ovStatClear(){ovStatFilter='';renOv();}
 // ════════════════════════════════
 // กล่องสาขา + ตัวกรองเพิ่มเติม — tab ไม่ดำเนินการภาพรวม / สคล-สคจ ชี้แจง / ข้อมูลหน่วยงานอื่น
 // ════════════════════════════════
+
+/* ── เลือกสถานะหลายอัน (ปุ่มสถานะ/legend) — ใช้ร่วมกันทั้ง 4 แท็บ ── */
+const LGSEL={ov:new Set(),ovna:new Set(),na:new Set(),mna:new Set()};
+const LG_REN={ov:()=>renOv(),ovna:()=>renOvNA(),na:()=>renNA(),mna:()=>renMNA()};
+function lgKey(k,x){return (k==='ov'||k==='mna')?curStage(x):(x.update||'(ไม่ระบุ)');}
+function lgOld(k,st){ // ตัวกรองสถานะแบบเดิม (ดรอปดาวน์/การ์ด KPI) ตรงกับปุ่มนี้หรือไม่
+  if(k==='ov')return getV('ov-cur')===st||ovStatFilter===st;
+  if(k==='mna')return getV('mna-cur')===st||mnaStatFilter===st;
+  return getV(k+'-upd')===st;
+}
+function lgOldVals(k){
+  const v=k==='ov'?(getV('ov-cur')||ovStatFilter):k==='mna'?(getV('mna-cur')||mnaStatFilter):getV(k+'-upd');
+  if(!v)return [];
+  if(v===DONE_MERGED)return ['ดำเนินการเสร็จสิ้น','ขอเบิกเงินค่าจ้าง'];
+  return [v];
+}
+function lgClearOld(k){
+  if(k==='ov'){ovStatFilter='';setV('ov-cur','');}
+  else if(k==='mna'){mnaStatFilter='';setV('mna-cur','');}
+  else setV(k+'-upd','');
+}
+function lgToggle(k,st){
+  const S=LGSEL[k];
+  if(!S.size){ // ยังไม่มีชุดที่เลือก: ถ้ามีตัวกรองสถานะเดิม (ดรอปดาวน์/การ์ด) ให้ยกมารวมในชุด
+    const was=lgOld(k,st),ov=lgOldVals(k);lgClearOld(k);
+    if(was){LG_REN[k]();return;}
+    ov.forEach(v=>S.add(v));
+  }else lgClearOld(k);
+  if(S.has(st))S.delete(st);else S.add(st);
+  LG_REN[k]();
+}
+function lgClr(k){LGSEL[k].clear();LG_REN[k]();}
+['ov','ovna','na','mna'].forEach(k=>{window['lgClr_'+k]=()=>lgClr(k);});
+function lgChip(k){
+  const S=LGSEL[k];if(!S.size)return '';
+  const nm=[...S].map(n=>bxEsc(n));
+  return `<span class="chip chip-red">สถานะ (${S.size}): ${nm.length>2?nm.slice(0,2).join(', ')+' +'+(nm.length-2):nm.join(', ')}<span class="chip-x" onclick="chipClear('','lgClr_${k}')">✕</span></span>`;
+}
+function lgSync(k){
+  const el=document.getElementById(k+'Legend');if(!el)return;
+  let any=false;
+  el.querySelectorAll('button').forEach(b=>{
+    const st=b.getAttribute('data-st'),on=LGSEL[k].has(st)||lgOld(k,st),col=bxColor(st);
+    b.classList.toggle('on',on);if(on)any=true;
+    if(on){const m=/^#?([0-9a-f]{6})$/i.exec(col),L=m?(0.299*parseInt(m[1].slice(0,2),16)+0.587*parseInt(m[1].slice(2,4),16)+0.114*parseInt(m[1].slice(4,6),16)):0;
+      b.style.background=col;b.style.borderColor=col;b.style.color=L>165?'#1e293b':'#fff';}
+    else{b.style.background='';b.style.borderColor='';b.style.color='';}
+  });
+  el.classList.toggle('hs',any);
+}
 const BXSEL={ovna:new Set(),na:new Set(),mna:new Set()};
 const BXT={ovna:{p:'ovna',filt:x=>ovnaFiltered(x),base:()=>OVNA,render:()=>renOvNA(),dept:()=>ovnaDeptChange(),mode:'upd',more:['ovna-ctype', 'ovna-upd', 'ovna-ck09', 'ovna-lag', 'ovna-cklag', 'ovna-cdlag', 'ovna-cdate', 'ovna-ck', 'ovna-note']},na:{p:'na',filt:x=>naFiltered(x),base:()=>NA,render:()=>renNA(),dept:()=>naDeptChange(),mode:'upd',more:['na-ctype', 'na-note', 'na-upd', 'na-ck09', 'na-lag', 'na-cklag', 'na-cdlag', 'na-cdate', 'na-ck']},mna:{p:'mna',filt:x=>mnaFiltered(x),base:()=>MNA,render:()=>renMNA(),dept:()=>mnaDeptChange(),mode:'stage',more:['mna-ctype', 'mna-guarantee', 'mna-confirm', 'mna-cur', 'mna-oth', 'mna-next', 'mna-upd', 'mna-ck09', 'mna-lag', 'mna-cklag', 'mna-cdlag', 'mna-cdate', 'mna-rqlag', 'mna-ck', 'mna-note', 'mna-doc1', 'mna-doc2']}};
 const BX_PAL=['#2563EB','#F59E0B','#10B981','#EF4444','#8B5CF6','#06B6D4','#EC4899','#84CC16','#F97316','#14B8A6','#6366F1','#A855F7'];
@@ -1031,14 +1088,7 @@ function bxClearSel(k){BXSEL[k].clear();bxAfterSel(k);}
 ['ovna','na','mna'].forEach(k=>{window['bxClr_'+k]=()=>bxClearSel(k);});
 function bxToggleBP(k,bp){const S=BXSEL[k];if(S.has(bp))S.delete(bp);else S.add(bp);bxAfterSel(k);}
 function bxBand(k,d){setV(k+'-dept',getV(k+'-dept')===d?'':d);BXT[k].dept();}
-function bxLegendClick(k,st){
-  const c=BXT[k];
-  if(c.mode==='upd'){setV(k+'-upd',getV(k+'-upd')===st?'':st);c.render();return;}
-  const was=(st==='ไม่ดำเนินการ')?mnaStatFilter===st:getV('mna-cur')===st;
-  mnaStatFilter='';setV('mna-cur','');
-  if(was){renMNA();return;}
-  if(st==='ไม่ดำเนินการ')mnaKpiClick(st,'status');else mnaKpiClick(st,'update');
-}
+function bxLegendClick(k,st){lgToggle(k,st);}
 function bxKey(k,x){return BXT[k].mode==='stage'?curStage(x):(x.update||'(ไม่ระบุ)');}
 function bxLegend(k){
   const el=document.getElementById(k+'Legend');if(!el||el.dataset.done)return;el.dataset.done=1;
@@ -1052,7 +1102,7 @@ function bxRender(k){
   const c=BXT[k],S=BXSEL[k],f=c.filt(true),box=document.getElementById(k+'Boxes'),clr=document.getElementById(k+'-bx-clear');
   if(!box)return;
   clr.style.display=S.size?'':'none';
-  bxLegend(k);
+  bxLegend(k);lgSync(k);
   if(!f.length){box.innerHTML='<div class="bx-empty">ไม่มีรายการตามตัวกรองปัจจุบัน</div>';return;}
   const curD=getV(k+'-dept'),stage=c.mode==='stage';
   const byDept={};
@@ -1114,12 +1164,7 @@ function ovMoreBadge(){
   document.getElementById('ov-more-btn').classList.toggle('has',n>0);
 }
 function bxStage(x){return curStage(x);}
-function ovLegendClick(st){
-  const was=(st==='ไม่ดำเนินการ')?ovStatFilter===st:getV('ov-cur')===st;
-  ovStatFilter='';setV('ov-cur','');
-  if(was){renOv();return;}
-  if(st==='ไม่ดำเนินการ')ovKpiClick(st,'status');else ovKpiClick(st,'update');
-}
+function ovLegendClick(st){lgToggle('ov',st);}
 function renLegend(){
   const el=document.getElementById('ovLegend');if(!el||el.dataset.done)return;el.dataset.done=1;
   el.innerHTML=STAGES12.map(s=>`<button type="button" data-st="${bxEsc(s)}"><i style="background:${STAGE_COLORS[s]}"></i>${bxEsc(s)}</button>`).join('');
@@ -1150,6 +1195,7 @@ function renBPBoxes(){
   const f=ovFiltered(true),box=document.getElementById('ovBoxes'),clr=document.getElementById('ov-bx-clear');
   if(!box)return;
   clr.style.display=ovSelBP.size?'':'none';
+  renLegend();lgSync('ov');
   if(!f.length){box.innerHTML='<div class="bx-empty">ไม่มีรายการตามตัวกรองปัจจุบัน</div>';return;}
   const curD=getV('ov-dept');
   renLegend();
@@ -1195,7 +1241,7 @@ function renOv(){
   const d=getV('ov-dept'),b=getV('ov-bp'),p=getV('ov-proj');
   document.getElementById('ov-cnt').textContent=`${f.length.toLocaleString()} รายการ`;
   document.getElementById('tb-ov').textContent=AF.length.toLocaleString();
-  renderChips('ov',OV_CHIP_CFG,'ov-chips',(ovStatFilter?`<span class="chip chip-red">สถานะ: ${ovStatFilter}<span class="chip-x" onclick="chipClear('','ovStatClear')">✕</span></span>`:'')+ovSelChip());
+  renderChips('ov',OV_CHIP_CFG,'ov-chips',(ovStatFilter?`<span class="chip chip-red">สถานะ: ${ovStatFilter}<span class="chip-x" onclick="chipClear('','ovStatClear')">✕</span></span>`:'')+lgChip('ov')+ovSelChip());
   ovMoreBadge();
   // KPI
   const t=f.length||1;
@@ -1325,7 +1371,7 @@ function ovnaBase(){return OVNA;}
 function ovnaFiltered(skipBP){
   const d=getV('ovna-dept'),b=skipBP?'':getV('ovna-bp'),p=getV('ovna-proj'),u=getV('ovna-upd'),ct=getV('ovna-ctype');
   const ck9=getV('ovna-ck09'),lag=getV('ovna-lag'),ck=getV('ovna-ck'),cklag=getV('ovna-cklag'),note=getV('ovna-note');
-  return ovnaBase().filter(x=>inLagRangeStrict(contractDateLagDays(x),getV('ovna-cdlag'))&&inDateRange(x.contract_date,getV('ovna-cdate'))&&(!d||x.dept===d)&&(!b||x.bp===b)&&(skipBP||!BXSEL.ovna.size||BXSEL.ovna.has(x.bp))&&(!p||x.proj===p)&&(!ct||x.contract_type===ct)&&(!u||x.update===u)&&(!ck9||x.ck_aging09===ck9)&&inLagRange(x.days_lag,lag)&&(!ck||x.ck_custcare_st_grp===ck)&&inCkLagRange(ckLagValue(x),cklag)&&(!note||(note==='มีหมายเหตุ'?Boolean(x.note):!x.note)));
+  return ovnaBase().filter(x=>inLagRangeStrict(contractDateLagDays(x),getV('ovna-cdlag'))&&inDateRange(x.contract_date,getV('ovna-cdate'))&&(!d||x.dept===d)&&(!b||x.bp===b)&&(skipBP||!BXSEL.ovna.size||BXSEL.ovna.has(x.bp))&&(!p||x.proj===p)&&(!LGSEL.ovna.size||LGSEL.ovna.has(lgKey('ovna',x)))&&(!ct||x.contract_type===ct)&&(!u||x.update===u)&&(!ck9||x.ck_aging09===ck9)&&inLagRange(x.days_lag,lag)&&(!ck||x.ck_custcare_st_grp===ck)&&inCkLagRange(ckLagValue(x),cklag)&&(!note||(note==='มีหมายเหตุ'?Boolean(x.note):!x.note)));
 }
 function ovnaDeptChange(){BXSEL.ovna.clear();
   const d=getV('ovna-dept'),base=d?ovnaBase().filter(x=>x.dept===d):ovnaBase();
@@ -1340,7 +1386,7 @@ function ovnaBPChange(){BXSEL.ovna.clear();
   updSel('ovna-upd',uniq(base,'update'),'');updSel('ovna-ck09',uniq(base,'ck_aging09').filter(Boolean),'');
   renOvNA();
 }
-function ovnaClear(){BXSEL.ovna.clear();setV('ovna-cdlag','');setV('ovna-cdate','');
+function ovnaClear(){BXSEL.ovna.clear();LGSEL.ovna.clear();setV('ovna-cdlag','');setV('ovna-cdate','');
   ['ovna-dept','ovna-bp','ovna-proj','ovna-ctype','ovna-upd','ovna-ck09','ovna-lag','ovna-ck','ovna-cklag','ovna-note'].forEach(id=>setV(id,''));
   const ob=ovnaBase();
   updSel('ovna-bp',uniq(ob,'bp'),'');updSel('ovna-proj',uniq(ob,'proj'),'');
@@ -1352,7 +1398,7 @@ function renOvNA(){
   const t=f.length||1;
   document.getElementById('ovna-cnt').textContent=`แสดง ${f.length} รายการ`;
   document.getElementById('tb-ovna').textContent=ovnaBase().length;
-  renderChips('ovna',OVNA_CHIP_CFG,'ovna-chips',bxChip('ovna'));bxMoreBadge('ovna');bxRender('ovna');
+  renderChips('ovna',OVNA_CHIP_CFG,'ovna-chips',lgChip('ovna')+bxChip('ovna'));bxMoreBadge('ovna');bxRender('ovna');
   // KPI cards — grouped by dept, clickable
   const deps=['มบ.','ตบ.1','ตบ.2'];
   document.getElementById('ovnaKRow').innerHTML=[
@@ -1449,7 +1495,7 @@ function naBase(){return NA;}
 function naFiltered(skipBP){
   const d=getV('na-dept'),b=skipBP?'':getV('na-bp'),p=getV('na-proj'),u=getV('na-upd'),ct=getV('na-ctype');
   const ck9=getV('na-ck09'),lag=getV('na-lag'),ck=getV('na-ck'),cklag=getV('na-cklag'),note=getV('na-note');
-  return naBase().filter(x=>inLagRangeStrict(contractDateLagDays(x),getV('na-cdlag'))&&inDateRange(x.contract_date,getV('na-cdate'))&&(!d||x.dept===d)&&(!b||x.bp===b)&&(skipBP||!BXSEL.na.size||BXSEL.na.has(x.bp))&&(!p||x.proj===p)&&(!ct||x.contract_type===ct)&&(!u||x.update===u)&&(!ck9||x.ck_aging09===ck9)&&inLagRangeStrict(statusLagDays(x),lag)&&(!ck||ckStatus(x)===ck)&&inCkLagRange(ckLagValue(x),cklag)&&(!note||(note==='has'?Boolean(x.note):!x.note)));
+  return naBase().filter(x=>inLagRangeStrict(contractDateLagDays(x),getV('na-cdlag'))&&inDateRange(x.contract_date,getV('na-cdate'))&&(!d||x.dept===d)&&(!b||x.bp===b)&&(skipBP||!BXSEL.na.size||BXSEL.na.has(x.bp))&&(!p||x.proj===p)&&(!LGSEL.na.size||LGSEL.na.has(lgKey('na',x)))&&(!ct||x.contract_type===ct)&&(!u||x.update===u)&&(!ck9||x.ck_aging09===ck9)&&inLagRangeStrict(statusLagDays(x),lag)&&(!ck||ckStatus(x)===ck)&&inCkLagRange(ckLagValue(x),cklag)&&(!note||(note==='has'?Boolean(x.note):!x.note)));
 }
 function naDeptChange(){BXSEL.na.clear();
   const d=getV('na-dept'),base=d?naBase().filter(x=>x.dept===d):naBase();
@@ -1464,7 +1510,7 @@ function naBPChange(){BXSEL.na.clear();
   updSel('na-upd',uniq(base,'update'),'');updSel('na-ck09',uniq(base,'ck_aging09').filter(Boolean),'');
   renNA();
 }
-function naClear(){BXSEL.na.clear();setV('na-cdlag','');setV('na-cdate','');
+function naClear(){BXSEL.na.clear();LGSEL.na.clear();setV('na-cdlag','');setV('na-cdate','');
   ['na-dept','na-bp','na-proj','na-ctype','na-upd','na-ck09','na-lag','na-ck','na-cklag','na-note'].forEach(id=>setV(id,''));
   const nb=naBase();
   updSel('na-bp',uniq(nb,'bp'),'');updSel('na-proj',uniq(nb,'proj'),'');
@@ -1476,7 +1522,7 @@ function renNA(){
   const t=f.length||1;
   document.getElementById('na-cnt').textContent=`แสดง ${f.length} รายการ`;
   document.getElementById('tb-na').textContent=naBase().length;
-  renderChips('na',NA_CHIP_CFG,'na-chips',bxChip('na'));bxMoreBadge('na');
+  renderChips('na',NA_CHIP_CFG,'na-chips',lgChip('na')+bxChip('na'));bxMoreBadge('na');
   // KPI cards — grouped by dept, clickable
   const deps=['มบ.','ตบ.1','ตบ.2'];
   document.getElementById('naKRow').innerHTML=[
@@ -1571,7 +1617,7 @@ function mnaFiltered(skipBP){
   const d=getV('mna-dept'),b=skipBP?'':getV('mna-bp'),p=getV('mna-proj'),ct=getV('mna-ctype');
   const g=getV('mna-guarantee'),cf=getV('mna-confirm'),cur=getV('mna-cur'),upd=getV('mna-upd');
   const ck9=getV('mna-ck09'),lag=getV('mna-lag'),ck=getV('mna-ck'),cklag=getV('mna-cklag'),note=getV('mna-note');
-  return mnaBase().filter(x=>inLagRangeStrict(contractDateLagDays(x),getV('mna-cdlag'))&&inDateRange(x.contract_date,getV('mna-cdate'))&&inLagRangeStrict(reqLagDays(x),getV('mna-rqlag'))&&(!d||x.dept===d)&&(!b||x.bp===b)&&(skipBP||!BXSEL.mna.size||BXSEL.mna.has(x.bp))&&(!p||x.proj===p)&&(!ct||x.contract_type===ct)&&(!mnaStatFilter||x.status===mnaStatFilter)&&(!g||x.guarantee===g)&&(!cf||x.confirm_flag===cf)&&(!cur||(cur===DONE_MERGED?(x.update==='ดำเนินการเสร็จสิ้น'||x.update==='ขอเบิกเงินค่าจ้าง'):curStage(x)===cur))&&(!upd||x.update===upd)&&(!ck9||x.ck_aging09===ck9)&&inLagRangeStrict(statusLagDays(x),lag)&&(!ck||ckStatus(x)===ck)&&inCkLagRange(ckLagValue(x),cklag)&&(!note||(note==='มีหมายเหตุ'?Boolean(x.note):!x.note))&&(!getV('mna-oth')||x.oth_next===getV('mna-oth'))&&(!getV('mna-next')||x.next_custcare===getV('mna-next'))&&(!getV('mna-doc1')||(getV('mna-doc1')==='มี'?Boolean(x.doc_no1):!x.doc_no1))&&(!getV('mna-doc2')||(getV('mna-doc2')==='มี'?Boolean(x.doc_no2):!x.doc_no2)));
+  return mnaBase().filter(x=>inLagRangeStrict(contractDateLagDays(x),getV('mna-cdlag'))&&inDateRange(x.contract_date,getV('mna-cdate'))&&inLagRangeStrict(reqLagDays(x),getV('mna-rqlag'))&&(!d||x.dept===d)&&(!b||x.bp===b)&&(skipBP||!BXSEL.mna.size||BXSEL.mna.has(x.bp))&&(!p||x.proj===p)&&(!LGSEL.mna.size||LGSEL.mna.has(lgKey('mna',x)))&&(!ct||x.contract_type===ct)&&(!mnaStatFilter||x.status===mnaStatFilter)&&(!g||x.guarantee===g)&&(!cf||x.confirm_flag===cf)&&(!cur||(cur===DONE_MERGED?(x.update==='ดำเนินการเสร็จสิ้น'||x.update==='ขอเบิกเงินค่าจ้าง'):curStage(x)===cur))&&(!upd||x.update===upd)&&(!ck9||x.ck_aging09===ck9)&&inLagRangeStrict(statusLagDays(x),lag)&&(!ck||ckStatus(x)===ck)&&inCkLagRange(ckLagValue(x),cklag)&&(!note||(note==='มีหมายเหตุ'?Boolean(x.note):!x.note))&&(!getV('mna-oth')||x.oth_next===getV('mna-oth'))&&(!getV('mna-next')||x.next_custcare===getV('mna-next'))&&(!getV('mna-doc1')||(getV('mna-doc1')==='มี'?Boolean(x.doc_no1):!x.doc_no1))&&(!getV('mna-doc2')||(getV('mna-doc2')==='มี'?Boolean(x.doc_no2):!x.doc_no2)));
 }
 function mnaDeptChange(){BXSEL.mna.clear();
   const d=getV('mna-dept');
@@ -1586,7 +1632,7 @@ function mnaBPChange(){BXSEL.mna.clear();
   updSel('mna-proj',uniq(base,'proj'),'');
   renMNA();
 }
-function mnaClear(){BXSEL.mna.clear();setV('mna-cdlag','');setV('mna-cdate','');setV('mna-rqlag','');setV('mna-doc1','');setV('mna-doc2','');setV('mna-next','');setV('mna-oth','');
+function mnaClear(){BXSEL.mna.clear();LGSEL.mna.clear();setV('mna-cdlag','');setV('mna-cdate','');setV('mna-rqlag','');setV('mna-doc1','');setV('mna-doc2','');setV('mna-next','');setV('mna-oth','');
   setV('mna-dept','');setV('mna-bp','');setV('mna-proj','');setV('mna-ctype','');
   setV('mna-guarantee','');setV('mna-confirm','');setV('mna-cur','');setV('mna-upd','');
   setV('mna-ck09','');setV('mna-lag','');setV('mna-ck','');setV('mna-cklag','');setV('mna-note','');
@@ -1596,6 +1642,7 @@ function mnaClear(){BXSEL.mna.clear();setV('mna-cdlag','');setV('mna-cdate','');
   renMNA();
 }
 function mnaKpiClick(stat,fld){
+  LGSEL.mna.clear();
   if(fld==='update'){
     setV('mna-cur',getV('mna-cur')===stat?'':stat);
   }else{
@@ -1609,7 +1656,7 @@ function renMNA(){
   const d=getV('mna-dept'),b=getV('mna-bp'),p=getV('mna-proj');
   document.getElementById('mna-cnt').textContent=`${f.length.toLocaleString()} รายการ`;
   document.getElementById('tb-mna').textContent=mnaBase().length.toLocaleString();
-  renderChips('mna',MNA_CHIP_CFG,'mna-chips',(mnaStatFilter?`<span class="chip chip-red">สถานะ: ${mnaStatFilter}<span class="chip-x" onclick="chipClear('','mnaStatClear')">✕</span></span>`:'')+bxChip('mna'));bxMoreBadge('mna');bxRender('mna');
+  renderChips('mna',MNA_CHIP_CFG,'mna-chips',(mnaStatFilter?`<span class="chip chip-red">สถานะ: ${mnaStatFilter}<span class="chip-x" onclick="chipClear('','mnaStatClear')">✕</span></span>`:'')+lgChip('mna')+bxChip('mna'));bxMoreBadge('mna');bxRender('mna');
   // KPI
   const t=f.length||1;
   const ks=[
