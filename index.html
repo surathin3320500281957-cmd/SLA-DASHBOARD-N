@@ -2361,6 +2361,15 @@ function _cCheckFilters(a){
   const f=a&&a.filters;if(!f||typeof f!=='object')return null;
   const bad=Object.keys(f).filter(k=>_CFK.indexOf(k)<0);
   if(bad.length)return {error:'ตัวกรอง '+bad.join(', ')+' ไม่มีในระบบ จึงยังไม่ได้ค้น ให้ใช้เฉพาะ: '+_CFK.join(', ')+' (กอง = dept, สาขา = bp) แล้วเรียกใหม่'};
+  if(f.date_filters!==undefined&&f.date_filters!==null){
+    if(!Array.isArray(f.date_filters)){ if(typeof f.date_filters==='object')f.date_filters=[f.date_filters]; else return {error:'date_filters ต้องเป็นรายการ [{field, op, value}] จึงยังไม่ได้ค้น ให้เรียกใหม่'}; }
+    const FLD=['contract_date','send_date1','send_date2','current_stage_date','d01','d02','d03','d04','d05','d06','d07','d08','d09','d10','d11'],OPS=['lt','gt','lte','gte','eq','between','exists','missing'];
+    for(const df of f.date_filters){
+      if(!df||typeof df!=='object'||FLD.indexOf(df.field)<0)return {error:'date_filters.field ไม่ถูกต้อง ('+(df&&df.field)+') จึงยังไม่ได้ค้น ใช้ได้: '+FLD.join(', ')};
+      if(OPS.indexOf(df.op)<0)return {error:'date_filters.op ไม่ถูกต้อง ('+(df&&df.op)+') จึงยังไม่ได้ค้น ใช้ได้: '+OPS.join(', ')};
+      if(df.op!=='exists'&&df.op!=='missing'&&!_cParseDate(df.value))return {error:'date_filters.value ต้องเป็นวันที่ วว/ดด/ปปปป (พ.ศ.) เช่น 01/10/2569 จึงยังไม่ได้ค้น'};
+    }
+  }
   const rows=_cDs(a.dataset);
   for(const k of Object.keys(_CF)){
     const v=f[k];if(v===undefined||v===null||v==='')continue;
