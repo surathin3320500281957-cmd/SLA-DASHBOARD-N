@@ -2355,8 +2355,25 @@ const chatTools={
       notes:g.slice(0,40).map(([t,c])=>({note:t,count:c.length,sample_cust:c.slice(0,5)}))};
   }
 };
+/* ตรวจตัวกรองก่อนค้น: ชื่อตัวกรองที่ไม่รู้จักหรือค่าที่ไม่มีในข้อมูล ต้องแจ้ง error ห้ามข้ามเงียบๆ (ไม่งั้นนับทั้งชุดแล้วตอบผิด) */
+const _CFK=['bp','change_status','ck_aging09','ck_status_group','cklag_never','confirm_flag','contract_type','current_stage','date_filters','dept','guarantee','has_letter1','has_letter2','has_note','has_repair_cost','max_cklag_days','max_contract_days','max_days_lag','max_repair_cost','max_req_days','min_cklag_days','min_contract_days','min_days_lag','min_repair_cost','min_req_days','next_custcare','note_contains','oth_differs_next','oth_next','proj','status','update'];
+function _cCheckFilters(a){
+  const f=a&&a.filters;if(!f||typeof f!=='object')return null;
+  const bad=Object.keys(f).filter(k=>_CFK.indexOf(k)<0);
+  if(bad.length)return {error:'ตัวกรอง '+bad.join(', ')+' ไม่มีในระบบ จึงยังไม่ได้ค้น ให้ใช้เฉพาะ: '+_CFK.join(', ')+' (กอง = dept, สาขา = bp) แล้วเรียกใหม่'};
+  const rows=_cDs(a.dataset);
+  for(const k of Object.keys(_CF)){
+    const v=f[k];if(v===undefined||v===null||v==='')continue;
+    if(!rows.some(x=>String(x[_CF[k]]||'')===String(v))){
+      const opts=[...new Set(rows.map(x=>String(x[_CF[k]]||'')).filter(Boolean))].slice(0,25);
+      return {error:'ค่า "'+v+'" ของ '+k+' ไม่มีในข้อมูล (ต้องตรงตัว) จึงยังไม่ได้ค้น ค่าที่มี: '+opts.join(' | ')};
+    }
+  }
+  return null;
+}
 function chatRunTool(name,args){
   try{const f=chatTools[name];if(!f)return {error:'ไม่มีเครื่องมือชื่อ '+name};
+    const ck=_cCheckFilters(args);if(ck)return ck;
     const r=f(args||{});let s=JSON.stringify(r);
     if(s.length>12000){return {error:'ผลลัพธ์ใหญ่เกินไป ลองกรองให้แคบลงหรือใช้ count_by'};}
     return r;}
