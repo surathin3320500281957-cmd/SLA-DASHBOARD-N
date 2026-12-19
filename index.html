@@ -630,6 +630,11 @@ tr.grand td{background:#C8D9F5 !important;font-weight:700;color:#0F2B6F;border-t
 #chatIn{flex:1;resize:none;height:44px;padding:9px 11px;border:1px solid var(--bdr);border-radius:10px;font:16px Sarabun,sans-serif;color:var(--t1);}
 #chatSend{border:0;border-radius:10px;background:var(--pur);color:#fff;padding:0 18px;font:700 15px Sarabun,sans-serif;cursor:pointer;}
 #chatSend:disabled,#chatIn:disabled{opacity:.55;cursor:default;}
+.csay{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;}
+.csay-b{border:1px solid var(--pur);background:var(--purL);color:var(--pur);border-radius:999px;padding:7px 14px;font:700 13px Sarabun,sans-serif;cursor:pointer;touch-action:manipulation;}
+.csay-b.on{background:var(--pur);color:#fff;}
+.csay select{max-width:170px;border:1px solid var(--bdr);border-radius:8px;padding:6px;font:13px Sarabun,sans-serif;background:var(--sur);color:var(--t1);}
+.csay-n{font-size:12px;color:var(--t4);flex:1 0 100%;}
 </style>
 <button id="chatFab" type="button" onclick="chatToggle(true)">💬 ถามบอท</button>
 <div id="chatPanel" role="dialog" aria-label="แชทถามข้อมูล SLA">
@@ -2399,6 +2404,70 @@ function chatAdd(role,html,cls){
   const box=document.getElementById('chatMsgs'),d=document.createElement('div');
   d.className='cm '+role+(cls?' '+cls:'');d.innerHTML=html;box.appendChild(d);box.scrollTop=box.scrollHeight;return d;
 }
+
+/* ---------- อ่านคำตอบออกเสียง (ใช้เสียงในเครื่อง ไม่ส่งข้อมูลไปที่ไหน) ---------- */
+const TTS_OK=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
+let ttsBtn=null,ttsTok=0;
+function ttsVoices(){try{return speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang||''));}catch(e){return [];}}
+function ttsClean(t){
+  return String(t).split('\n').map(l=>{
+    l=l.trim();if(!l||/^\|?[\s:|-]+\|?$/.test(l))return '';
+    if(l.indexOf('|')>=0)l=l.split('|').map(s=>s.trim()).filter(Boolean).join(' ');
+    return l.replace(/^#+\s*/,'').replace(/^[-*•]\s+/,'');
+  }).filter(Boolean).join('\n')
+   .replace(/\*\*/g,'').replace(/[`_~]/g,'')
+   .replace(/\p{Extended_Pictographic}/gu,'').replace(/[\u200d\ufe0f]/g,'')
+   .replace(/(\d),(?=\d{3})/g,'$1');
+}
+function ttsChunks(t){
+  const out=[];
+  t.split('\n').forEach(line=>{
+    const parts=line.split(/(?<=[.!?])\s+|\s{2,}/);let buf='';
+    parts.forEach(p=>{
+      if((buf+' '+p).length>110&&buf){out.push(buf);buf=p;}else buf=buf?buf+' '+p:p;
+      while(buf.length>150){let k=buf.lastIndexOf(' ',140);if(k<40)k=140;out.push(buf.slice(0,k));buf=buf.slice(k).trim();}
+    });
+    if(buf)out.push(buf);
+  });
+  return out.filter(s=>s.trim());
+}
+function ttsStop(){
+  ttsTok++;try{speechSynthesis.cancel();}catch(e){}
+  if(ttsBtn){ttsBtn.classList.remove('on');ttsBtn.textContent='🔊 ฟัง';ttsBtn=null;}
+}
+function ttsSpeak(btn,text,sel,note){
+  if(ttsBtn===btn){ttsStop();return;}
+  ttsStop();
+  const vs=ttsVoices();
+  if(!vs.length&&note)note.textContent='เครื่องนี้ยังไม่พบเสียงภาษาไทย ถ้าไม่มีเสียงออก ให้โหลดเสียงไทยที่ ตั้งค่า > การเข้าถึง > เนื้อหาที่พูด > เสียง';
+  else if(note)note.textContent='';
+  const chunks=ttsChunks(ttsClean(text));if(!chunks.length)return;
+  const my=++ttsTok;ttsBtn=btn;btn.classList.add('on');btn.textContent='⏹ หยุด';
+  let voice=null;if(sel&&sel.value)voice=vs.find(v=>v.voiceURI===sel.value)||null;if(!voice)voice=vs[0]||null;
+  let i=0;
+  const next=()=>{
+    if(my!==ttsTok)return;
+    if(i>=chunks.length){if(ttsBtn===btn){btn.classList.remove('on');btn.textContent='🔊 ฟัง';ttsBtn=null;}return;}
+    const u=new SpeechSynthesisUtterance(chunks[i++]);u.lang='th-TH';if(voice)u.voice=voice;u.rate=1;
+    u.onend=next;u.onerror=()=>{if(my===ttsTok){ttsStop();}};
+    try{speechSynthesis.speak(u);}catch(e){ttsStop();}
+  };
+  next();
+}
+function chatSayRow(text){
+  if(!TTS_OK)return;
+  const box=document.getElementById('chatMsgs'),last=box.lastElementChild;if(!last)return;
+  const row=document.createElement('div');row.className='csay';
+  row.innerHTML='<button type="button" class="csay-b">🔊 ฟัง</button><select hidden></select><span class="csay-n"></span>';
+  const b=row.querySelector('button'),sel=row.querySelector('select'),note=row.querySelector('.csay-n');
+  const fill=()=>{const vs=ttsVoices();if(vs.length<2){sel.hidden=true;return;}
+    let cur='';try{cur=localStorage.getItem('slaVoice')||'';}catch(e){}
+    sel.innerHTML=vs.map(v=>'<option value="'+chatEsc(v.voiceURI)+'"'+(v.voiceURI===cur?' selected':'')+'>'+chatEsc(v.name)+'</option>').join('');sel.hidden=false;};
+  fill();try{speechSynthesis.addEventListener('voiceschanged',fill);}catch(e){}
+  sel.addEventListener('change',()=>{try{localStorage.setItem('slaVoice',sel.value);}catch(e){}if(ttsBtn===b)ttsSpeak(b,text,sel,note);});
+  b.addEventListener('click',()=>ttsSpeak(b,text,sel,note));
+  last.appendChild(row);
+}
 function chatSetBusy(b){chatBusy=b;const s=document.getElementById('chatSend'),i=document.getElementById('chatIn');
   if(s)s.disabled=b;if(i)i.disabled=b;}
 function chatPwForm(){
@@ -2414,15 +2483,15 @@ async function chatSend(q){
   q=(q||'').trim();if(!q||chatBusy)return;
   if(!CHAT_URL){chatAdd('me',chatEsc(q));chatAdd('bot','<p>ยังไม่ได้ตั้งค่าแชท: ต้องใส่ URL ของ Apps Script ที่ตัวแปร <code>CHAT_URL</code> ใน index.html ก่อนครับ</p>','err');return;}
   chatAdd('me',chatEsc(q));const inp=document.getElementById('chatIn');if(inp)inp.value='';
-  const w=chatAdd('bot','<span class="ctyping">กำลังค้นข้อมูล…</span>');chatSetBusy(true);
+  if(TTS_OK)ttsStop();const w=chatAdd('bot','<span class="ctyping">กำลังค้นข้อมูล…</span>');chatSetBusy(true);
   try{
     const r=await chatAsk(q);
-    if(r.text!==undefined){w.innerHTML=chatFmt(r.text);if(r.exports&&r.exports.length)chatExpButtons(r.exports);}
+    if(r.text!==undefined){w.innerHTML=chatFmt(r.text);chatSayRow(r.text);if(r.exports&&r.exports.length)chatExpButtons(r.exports);}
     else{w.className='cm bot err';w.innerHTML='<p>'+chatEsc(r.error)+'</p>';if(r.code==='auth'){chatPw='';try{localStorage.removeItem('slaChatPw');}catch(e){}chatPwForm();}}
   }catch(e){w.className='cm bot err';w.innerHTML='<p>เชื่อมต่อตัวกลางไม่ได้ ('+chatEsc(e&&e.message||e)+') ตรวจ URL, การ Deploy และอินเทอร์เน็ตครับ</p>';chatHist.pop();}
   chatSetBusy(false);const box=document.getElementById('chatMsgs');box.scrollTop=box.scrollHeight;
 }
-function chatClear(){chatHist=[];document.getElementById('chatMsgs').innerHTML='';chatIntro();}
+function chatClear(){if(TTS_OK)ttsStop();chatHist=[];document.getElementById('chatMsgs').innerHTML='';chatIntro();}
 function chatIntro(){
   const chips=CHAT_SUGGEST.map((s,i)=>'<button type="button" class="cchip" data-i="'+i+'">'+chatEsc(s)+'</button>').join('');
   const d=chatAdd('bot','<p><b>ถามข้อมูล SLA ได้เลยครับ</b> ผมค้นจากข้อมูลในหน้านี้ ข้อมูลในหน้านี้ไม่มีชื่อ-นามสกุลลูกค้า (ข้อความหมายเหตุอาจถูกส่งไปประมวลผล)</p><div class="cchips">'+chips+'</div>');
@@ -2439,7 +2508,7 @@ function chatLayout(){
 function chatToggle(open){
   const p=document.getElementById('chatPanel'),b=document.getElementById('chatFab');if(!p)return;
   const o=open===undefined?!p.classList.contains('open'):open;
-  p.classList.toggle('open',o);b.classList.toggle('hide',o);
+  p.classList.toggle('open',o);b.classList.toggle('hide',o);if(!o&&TTS_OK)ttsStop();
   if(o){chatLayout();if(!document.getElementById('chatMsgs').children.length)chatIntro();}   /* ไม่โฟกัสช่องพิมพ์เอง กันคีย์บอร์ดเด้ง */
 }
 function chatBig(){const p=document.getElementById('chatPanel');p.classList.toggle('big');chatLayout();}
