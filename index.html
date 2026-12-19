@@ -2409,6 +2409,18 @@ function chatAdd(role,html,cls){
 const TTS_OK=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
 let ttsBtn=null,ttsTok=0;
 function ttsVoices(){try{return speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang||''));}catch(e){return [];}}
+/* ตารางคำอ่าน: เพิ่มคำใหม่ได้ทีละบรรทัด [รูปแบบที่หา, คำที่ให้อ่าน] (มีผลเฉพาะเสียง ไม่เปลี่ยนข้อความบนจอ) */
+const TTS_ABBR=[
+  [/CT_?NotSend/gi,'ซี ที น๊อต เซน'],
+  [/\s*\(T\)/g,''],[/(\d)T(?![A-Za-z])/g,'$1'],[/\s+T(?=\s|$)/g,''],
+  [/(?<![ก-๙])ตบ\.\s*1/g,'ตอ บอ หนึ่ง'],[/(?<![ก-๙])ตบ\.\s*2/g,'ตอ บอ สอง'],[/(?<![ก-๙])ตบ\./g,'ตอ บอ'],
+  [/(?<![ก-๙])มบ\./g,'มอ บอ'],[/สคจ\./g,'สอ คอ จอ '],[/สคล\./g,'สอ คอ รอ '],
+  [/(?<![ก-๙])ชบ\./g,'ชอ บอ'],[/(?<![ก-๙])จป\./g,'จอ ปอ'],[/(?<![ก-๙])สช\./g,'สอ ชอ'],
+  [/(?<![ก-๙])กม\./g,'กิโลเมตร '],[/(?<![ก-๙])จ\.(?=[ก-๙])/g,'จังหวัด'],
+  [/\bSLA\b/gi,'เอส แอล เอ'],
+  [/([ก-๙])(\d)/g,'$1 $2']
+];
+function ttsAbbr(s){TTS_ABBR.forEach(([a,b])=>{s=s.replace(a,b);});return s;}
 function ttsClean(t){
   return String(t).split('\n').map(l=>{
     l=l.trim();if(!l||/^\|?[\s:|-]+\|?$/.test(l))return '';
@@ -2419,6 +2431,7 @@ function ttsClean(t){
    .replace(/\p{Extended_Pictographic}/gu,'').replace(/[\u200d\ufe0f]/g,'')
    .replace(/(\d),(?=\d{3})/g,'$1');
 }
+function ttsClean2(t){return ttsAbbr(ttsClean(t));}
 function ttsChunks(t){
   const out=[];
   t.split('\n').forEach(line=>{
@@ -2443,7 +2456,7 @@ function ttsSpeak(btn,text,sel,note){
   const vs=ttsVoices();
   if(!vs.length&&note)note.textContent='เครื่องนี้ยังไม่พบเสียงภาษาไทย ถ้าไม่มีเสียงออก ให้โหลดเสียงไทยที่ ตั้งค่า > การเข้าถึง > เนื้อหาที่พูด > เสียง';
   else if(note)note.textContent='';
-  const chunks=ttsChunks(ttsClean(text));if(!chunks.length)return;
+  const chunks=ttsChunks(ttsClean2(text));if(!chunks.length)return;
   const my=++ttsTok;ttsBtn=btn;btn.classList.add('on');btn.textContent='⏹ หยุด';
   let voice=null;if(sel&&sel.value)voice=vs.find(v=>v.voiceURI===sel.value)||null;if(!voice)voice=vs[0]||null;
   let i=0;
