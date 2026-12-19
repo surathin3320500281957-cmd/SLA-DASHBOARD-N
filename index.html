@@ -633,7 +633,7 @@ tr.grand td{background:#C8D9F5 !important;font-weight:700;color:#0F2B6F;border-t
 .csay{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;}
 .csay-b{border:1px solid var(--pur);background:var(--purL);color:var(--pur);border-radius:999px;padding:7px 14px;font:700 13px Sarabun,sans-serif;cursor:pointer;touch-action:manipulation;}
 .csay-b.on{background:var(--pur);color:#fff;}
-.csay select{max-width:170px;border:1px solid var(--bdr);border-radius:8px;padding:6px;font:13px Sarabun,sans-serif;background:var(--sur);color:var(--t1);}
+.csay select{max-width:150px;border:1px solid var(--bdr);border-radius:8px;padding:6px;font:13px Sarabun,sans-serif;background:var(--sur);color:var(--t1);}
 .csay-n{font-size:12px;color:var(--t4);flex:1 0 100%;}
 </style>
 <button id="chatFab" type="button" onclick="chatToggle(true)">💬 ถามบอท</button>
@@ -2431,6 +2431,8 @@ function ttsChunks(t){
   });
   return out.filter(s=>s.trim());
 }
+const TTS_P={'ปกติ':1,'สูง':1.25,'สูงมาก':1.5};
+function ttsPitch(){let k='สูง';try{k=localStorage.getItem('slaPitch')||'สูง';}catch(e){}return TTS_P[k]||1.25;}
 function ttsStop(){
   ttsTok++;try{speechSynthesis.cancel();}catch(e){}
   if(ttsBtn){ttsBtn.classList.remove('on');ttsBtn.textContent='🔊 ฟัง';ttsBtn=null;}
@@ -2448,7 +2450,7 @@ function ttsSpeak(btn,text,sel,note){
   const next=()=>{
     if(my!==ttsTok)return;
     if(i>=chunks.length){if(ttsBtn===btn){btn.classList.remove('on');btn.textContent='🔊 ฟัง';ttsBtn=null;}return;}
-    const u=new SpeechSynthesisUtterance(chunks[i++]);u.lang='th-TH';if(voice)u.voice=voice;u.rate=1;
+    const u=new SpeechSynthesisUtterance(chunks[i++]);u.lang='th-TH';if(voice)u.voice=voice;u.rate=1;u.pitch=ttsPitch();
     u.onend=next;u.onerror=()=>{if(my===ttsTok){ttsStop();}};
     try{speechSynthesis.speak(u);}catch(e){ttsStop();}
   };
@@ -2458,11 +2460,13 @@ function chatSayRow(text){
   if(!TTS_OK)return;
   const box=document.getElementById('chatMsgs'),last=box.lastElementChild;if(!last)return;
   const row=document.createElement('div');row.className='csay';
-  row.innerHTML='<button type="button" class="csay-b">🔊 ฟัง</button><select hidden></select><span class="csay-n"></span>';
+  row.innerHTML='<button type="button" class="csay-b">🔊 ฟัง</button><select hidden></select><select class="csay-p" title="ระดับเสียง"><option>ปกติ</option><option>สูง</option><option>สูงมาก</option></select><span class="csay-n"></span>';
   const b=row.querySelector('button'),sel=row.querySelector('select'),note=row.querySelector('.csay-n');
   const fill=()=>{const vs=ttsVoices();if(vs.length<2){sel.hidden=true;return;}
     let cur='';try{cur=localStorage.getItem('slaVoice')||'';}catch(e){}
     sel.innerHTML=vs.map(v=>'<option value="'+chatEsc(v.voiceURI)+'"'+(v.voiceURI===cur?' selected':'')+'>'+chatEsc(v.name)+'</option>').join('');sel.hidden=false;};
+  const ps=row.querySelector('.csay-p');let pk='สูง';try{pk=localStorage.getItem('slaPitch')||'สูง';}catch(e){}ps.value=TTS_P[pk]?pk:'สูง';
+  ps.addEventListener('change',()=>{try{localStorage.setItem('slaPitch',ps.value);}catch(e){}if(ttsBtn===b)ttsSpeak(b,text,sel,note);});
   fill();try{speechSynthesis.addEventListener('voiceschanged',fill);}catch(e){}
   sel.addEventListener('change',()=>{try{localStorage.setItem('slaVoice',sel.value);}catch(e){}if(ttsBtn===b)ttsSpeak(b,text,sel,note);});
   b.addEventListener('click',()=>ttsSpeak(b,text,sel,note));
