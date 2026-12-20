@@ -2439,12 +2439,12 @@ function ttsVoices(){try{return speechSynthesis.getVoices().filter(v=>/^th/i.tes
 const TTS_ABBR=[
   [/CT_?NotSend/gi,'ซีที น๊อต เซน'],
   [/\s*\(T\)/g,''],[/(\d)T(?![A-Za-z])/g,'$1'],[/\s+T(?=\s|$)/g,''],
-  [/(?<![ก-๙])ตบ\.\s*1/g,'ตอบอ หนึ่ง'],[/(?<![ก-๙])ตบ\.\s*2/g,'ตอบอ สอง'],[/(?<![ก-๙])ตบ\./g,'ตอบอ'],
-  [/(?<![ก-๙])มบ\./g,'มอบอ'],[/สคจ\./g,'สอคอจอ '],[/สคล\./g,'สอคอรอ '],
-  [/(?<![ก-๙])ชบ\./g,'ชอบอ'],[/(?<![ก-๙])จป\./g,'จอปอ'],[/(?<![ก-๙])สช\./g,'สอชอ'],
-  [/(?<![ก-๙])กม\./g,'กิโลเมตร '],[/(?<![ก-๙])จ\.(?=[ก-๙])/g,'จังหวัด'],
+  [/(^|[^ก-๙])ตบ\.\s*1/g,'$1ตอบอ หนึ่ง'],[/(^|[^ก-๙])ตบ\.\s*2/g,'$1ตอบอ สอง'],[/(^|[^ก-๙])ตบ\./g,'$1ตอบอ'],
+  [/(^|[^ก-๙])มบ\./g,'$1มอบอ'],[/สคจ\./g,'สอคอจอ '],[/สคล\./g,'สอคอรอ '],
+  [/(^|[^ก-๙])ชบ\./g,'$1ชอบอ'],[/(^|[^ก-๙])จป\./g,'$1จอปอ'],[/(^|[^ก-๙])สช\./g,'$1สอชอ'],
+  [/(^|[^ก-๙])กม\./g,'$1กิโลเมตร '],[/(^|[^ก-๙])จ\.(?=[ก-๙])/g,'$1จังหวัด'],
   [/\bSLA\b/gi,'เอสแอลเอ'],
-  [/(?<![ก-๙])ณ(?![ก-๙])/g,'นะ'],
+  [/(^|[^ก-๙])ณ(?![ก-๙])/g,'$1นะ'],
   [/CUSTCARE/gi,' คัสแค '],[/\bAF\b/gi,'เอเอฟ'],
   [/([ก-๙])(\d)/g,'$1 $2']
 ];
@@ -2463,7 +2463,7 @@ function ttsClean2(t){return ttsAbbr(ttsClean(t));}
 function ttsChunks(t){
   const out=[];
   t.split('\n').forEach(line=>{
-    const parts=line.split(/(?<=[.!?])\s+|\s{2,}/);let buf='';
+    const parts=line.replace(/([.!?])\s+/g,'$1\n').split(/\n|\s{2,}/);let buf='';
     parts.forEach(p=>{
       if((buf+' '+p).length>110&&buf){out.push(buf);buf=p;}else buf=buf?buf+' '+p:p;
       while(buf.length>150){let k=buf.lastIndexOf(' ',140);if(k<40)k=140;out.push(buf.slice(0,k));buf=buf.slice(k).trim();}
@@ -2498,7 +2498,6 @@ function ttsSpeak(btn,text,sel,note){
   next();
 }
 function chatSayRow(text){
-  if(!TTS_OK)return;
   const box=document.getElementById('chatMsgs'),last=box.lastElementChild;if(!last)return;
   const row=document.createElement('div');row.className='csay';
   row.innerHTML='<button type="button" class="csay-b">🔊 ฟัง</button><select hidden></select><select class="csay-p" title="ระดับเสียง"><option>ปกติ</option><option>สูง</option><option>สูงมาก</option></select><span class="csay-n"></span>';
@@ -2510,7 +2509,7 @@ function chatSayRow(text){
   ps.addEventListener('change',()=>{try{localStorage.setItem('slaPitch',ps.value);}catch(e){}if(ttsBtn===b)ttsSpeak(b,text,sel,note);});
   fill();try{speechSynthesis.addEventListener('voiceschanged',fill);}catch(e){}
   sel.addEventListener('change',()=>{try{localStorage.setItem('slaVoice',sel.value);}catch(e){}if(ttsBtn===b)ttsSpeak(b,text,sel,note);});
-  b.addEventListener('click',()=>ttsSpeak(b,text,sel,note));
+  b.addEventListener('click',()=>{if(!TTS_OK){note.textContent='เบราว์เซอร์นี้ไม่รองรับการอ่านออกเสียง ลองเปิดหน้านี้ด้วย Safari หรือ Chrome โดยตรง (ไม่ใช่ในแอป LINE/Facebook)';return;}ttsSpeak(b,text,sel,note);});
   last.appendChild(row);
 }
 function chatSetBusy(b){chatBusy=b;const s=document.getElementById('chatSend'),i=document.getElementById('chatIn');
