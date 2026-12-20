@@ -2474,15 +2474,19 @@ function ttsChunks(t){
 }
 const TTS_P={'ปกติ':1,'สูง':1.25,'สูงมาก':1.5};
 function ttsPitch(){let k='สูง';try{k=localStorage.getItem('slaPitch')||'สูง';}catch(e){}return TTS_P[k]||1.25;}
+function ttsPrime(){try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',()=>{try{speechSynthesis.getVoices();}catch(e){}});}catch(e){}}
+if(TTS_OK)ttsPrime();
+/* iPhone: สวิตช์เสียง/โหมดเงียบมักปิดเสียงพูดของเว็บ การเล่นเสียงเงียบผ่าน <audio> ก่อนช่วยให้ระบบเปลี่ยนเป็นโหมดเล่นเสียง */
+function ttsUnlock(){try{const a=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');a.volume=0.01;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
 function ttsStop(){
   ttsTok++;try{speechSynthesis.cancel();}catch(e){}
   if(ttsBtn){ttsBtn.classList.remove('on');ttsBtn.textContent='🔊 ฟัง';ttsBtn=null;}
 }
 function ttsSpeak(btn,text,sel,note){
   if(ttsBtn===btn){ttsStop();return;}
-  ttsStop();
+  ttsStop();ttsUnlock();
   const vs=ttsVoices();
-  if(!vs.length&&note)note.textContent='เครื่องนี้ยังไม่พบเสียงภาษาไทย ถ้าไม่มีเสียงออก ให้โหลดเสียงไทยที่ ตั้งค่า > การเข้าถึง > เนื้อหาที่พูด > เสียง';
+  if(!vs.length&&note){let all=[];try{all=speechSynthesis.getVoices();}catch(e){}note.textContent='ยังไม่พบเสียงภาษาไทยในเบราว์เซอร์ (พบเสียงทั้งหมด '+all.length+' เสียง'+(all.length?': '+[...new Set(all.map(v=>v.lang))].slice(0,8).join(', '):'')+') ถ้าไม่มีเสียงออก ให้ตรวจสวิตช์เสียงข้างเครื่องไม่ให้เป็นโหมดเงียบ และลองปิดแท็บเปิดใหม่หลังโหลดเสียงไทย';}
   else if(note)note.textContent='';
   const chunks=ttsChunks(ttsClean2(text));if(!chunks.length)return;
   const my=++ttsTok;ttsBtn=btn;btn.classList.add('on');btn.textContent='⏹ หยุด';
