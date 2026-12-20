@@ -2433,7 +2433,7 @@ function chatAdd(role,html,cls){
 
 /* ---------- อ่านคำตอบออกเสียง (ใช้เสียงในเครื่อง ไม่ส่งข้อมูลไปที่ไหน) ---------- */
 const TTS_OK=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
-let ttsBtn=null,ttsTok=0;
+let ttsBtn=null,ttsTok=0,ttsKeep=null;
 function ttsVoices(){try{return speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang||''));}catch(e){return [];}}
 /* ตารางคำอ่าน: เพิ่มคำใหม่ได้ทีละบรรทัด [รูปแบบที่หา, คำที่ให้อ่าน] (มีผลเฉพาะเสียง ไม่เปลี่ยนข้อความบนจอ) */
 const TTS_ABBR=[
@@ -2477,9 +2477,10 @@ function ttsPitch(){let k='สูง';try{k=localStorage.getItem('slaPitch')||'�
 function ttsPrime(){try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',()=>{try{speechSynthesis.getVoices();}catch(e){}});}catch(e){}}
 if(TTS_OK)ttsPrime();
 /* iPhone: สวิตช์เสียง/โหมดเงียบมักปิดเสียงพูดของเว็บ การเล่นเสียงเงียบผ่าน <audio> ก่อนช่วยให้ระบบเปลี่ยนเป็นโหมดเล่นเสียง */
-function ttsUnlock(){try{const a=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');a.volume=0.01;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+let ttsUnlocked=false;
+function ttsUnlock(){if(ttsUnlocked)return;ttsUnlocked=true;try{const a=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');a.volume=0.01;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
 function ttsStop(){
-  ttsTok++;try{speechSynthesis.cancel();}catch(e){}
+  ttsTok++;try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();}catch(e){}
   if(ttsBtn){ttsBtn.classList.remove('on');ttsBtn.textContent='🔊 ฟัง';ttsBtn=null;}
 }
 function ttsSpeak(btn,text,sel,note){
@@ -2496,10 +2497,10 @@ function ttsSpeak(btn,text,sel,note){
     if(my!==ttsTok)return;
     if(i>=chunks.length){if(ttsBtn===btn){btn.classList.remove('on');btn.textContent='🔊 ฟัง';ttsBtn=null;}return;}
     const u=new SpeechSynthesisUtterance(chunks[i++]);u.lang='th-TH';if(voice)u.voice=voice;u.rate=1;u.pitch=ttsPitch();
-    u.onend=next;u.onerror=()=>{if(my===ttsTok){ttsStop();}};
+    ttsKeep=u;u.onend=next;u.onerror=()=>{if(my===ttsTok){ttsStop();}};
     try{speechSynthesis.speak(u);}catch(e){ttsStop();}
   };
-  next();
+  setTimeout(()=>{if(my!==ttsTok)return;try{speechSynthesis.resume();}catch(e){}next();},220);
 }
 function chatSayRow(text){
   const box=document.getElementById('chatMsgs'),last=box.lastElementChild;if(!last)return;
