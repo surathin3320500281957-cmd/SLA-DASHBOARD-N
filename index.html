@@ -121,6 +121,11 @@ th.lagth .lagbadge{display:block;margin-top:3px;background:var(--pur);color:#fff
 .bxlegend button.on{font-weight:700;box-shadow:0 1px 4px rgba(15,23,42,.28);}
 .bxlegend button.on::before{content:'✓ ';margin-right:2px;}
 .bxlegend button.on i{background:rgba(255,255,255,.9)!important;box-shadow:0 0 0 1px rgba(15,23,42,.25);}
+.bxlegend .lgn{margin-left:6px;font-weight:700;font-variant-numeric:tabular-nums;color:inherit;}
+.bxlegend button:not(.on) .lgn{color:var(--t1,#0f172a);}
+.bxlegend button.z{opacity:.45;}
+.bxlegend .lgtot{display:inline-flex;align-items:center;padding:3px 11px;border-radius:999px;background:#1E293B;color:#fff;font-size:12.5px;}
+.bxlegend .lgtot b{margin-left:6px;}
 .bxlegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
 .bxgrp{display:grid;grid-template-columns:92px 1fr;gap:10px;margin-bottom:12px;}
 .bxband{all:unset;box-sizing:border-box;cursor:pointer;background:var(--gc);color:#fff;border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;font-family:'Sarabun',sans-serif;-webkit-tap-highlight-color:transparent;}
@@ -307,7 +312,6 @@ tr.grand td{background:#C8D9F5 !important;font-weight:700;color:#0F2B6F;border-t
     <label>เลขที่หนังสือครั้งที่ 2:</label><select id="ov-doc2" onchange="renOv()"><option value="">ทั้งหมด</option><option value="มี">มี</option><option value="ไม่มี">ไม่มี</option></select>
   </div>
   <div class="chips-row" id="ov-chips"></div>
-  <div class="krow k5" id="kRow"></div>
   <div class="bxsec">
     <div class="bxhead"><div class="ctit" style="margin:0;">สาขา <span class="chint">— กดกล่องเพื่อเลือกสาขา (เลือกได้หลายแห่ง) · ตัวเลขตามตัวกรองปัจจุบัน · กดแถบสีกองเพื่อกรองทั้งกอง</span></div>
       <button type="button" class="fbtn fbtn-clr" id="ov-bx-clear" style="display:none;" onclick="ovSelClear()">✕ ล้างที่เลือก</button></div>
@@ -387,7 +391,6 @@ tr.grand td{background:#C8D9F5 !important;font-weight:700;color:#0F2B6F;border-t
     <label>หมายเหตุ:</label><select id="ovna-note" onchange="renOvNA()"><option value="">ทั้งหมด</option><option value="มีหมายเหตุ">มีหมายเหตุ</option><option value="ไม่มีหมายเหตุ">ไม่มีหมายเหตุ</option></select>
       </div>
   <div class="chips-row" id="ovna-chips"></div>
-  <div class="krow k4" id="ovnaKRow"></div>
   <div class="bxsec">
     <div class="bxhead"><div class="ctit" style="margin:0;">สาขา <span class="chint">— กดกล่องเพื่อเลือกสาขา (เลือกได้หลายแห่ง) · ตัวเลขตามตัวกรองปัจจุบัน · กดแถบสีกองเพื่อกรองทั้งกอง</span></div>
       <button type="button" class="fbtn fbtn-clr" id="ovna-bx-clear" style="display:none;" onclick="bxClearSel('ovna')">✕ ล้างที่เลือก</button></div>
@@ -457,7 +460,6 @@ tr.grand td{background:#C8D9F5 !important;font-weight:700;color:#0F2B6F;border-t
       </div>
   <div class="chips-row" id="na-chips"></div>
   <!-- KPI cards for NA tab -->
-  <div class="krow k4" id="naKRow"></div>
   <div class="bxsec">
     <div class="bxhead"><div class="ctit" style="margin:0;">สาขา <span class="chint">— กดกล่องเพื่อเลือกสาขา (เลือกได้หลายแห่ง) · ตัวเลขตามตัวกรองปัจจุบัน · กดแถบสีกองเพื่อกรองทั้งกอง</span></div>
       <button type="button" class="fbtn fbtn-clr" id="na-bx-clear" style="display:none;" onclick="bxClearSel('na')">✕ ล้างที่เลือก</button></div>
@@ -545,7 +547,6 @@ tr.grand td{background:#C8D9F5 !important;font-weight:700;color:#0F2B6F;border-t
     <label>เลขที่หนังสือครั้งที่ 2:</label><select id="mna-doc2" onchange="renMNA()"><option value="">ทั้งหมด</option><option value="มี">มี</option><option value="ไม่มี">ไม่มี</option></select>
       </div>
   <div class="chips-row" id="mna-chips"></div>
-  <div class="krow k5" id="mnaKRow"></div>
   <div class="bxsec">
     <div class="bxhead"><div class="ctit" style="margin:0;">สาขา <span class="chint">— กดกล่องเพื่อเลือกสาขา (เลือกได้หลายแห่ง) · ตัวเลขตามตัวกรองปัจจุบัน · กดแถบสีกองเพื่อกรองทั้งกอง</span></div>
       <button type="button" class="fbtn fbtn-clr" id="mna-bx-clear" style="display:none;" onclick="bxClearSel('mna')">✕ ล้างที่เลือก</button></div>
@@ -1051,11 +1052,50 @@ function lgChip(k){
   const nm=[...S].map(n=>bxEsc(n));
   return `<span class="chip chip-red">สถานะ (${S.size}): ${nm.length>2?nm.slice(0,2).join(', ')+' +'+(nm.length-2):nm.join(', ')}<span class="chip-x" onclick="chipClear('','lgClr_${k}')">✕</span></span>`;
 }
+const LG_FILT={ov:()=>ovFiltered(true),ovna:()=>ovnaFiltered(true),na:()=>naFiltered(true),mna:()=>mnaFiltered(true)};
+const LG_DONE=['ดำเนินการเสร็จสิ้น','ขอเบิกเงินค่าจ้าง'];
+// นับจำนวนต่อสถานะ: ใช้ตัวกรองอื่นทั้งหมดยกเว้นสถานะ (ปุ่ม/ดรอปดาวน์/การ์ดเดิม) และการเลือกกล่องสาขา — เพื่อให้ตัวเลขบนปุ่มไม่หายเมื่อเลือกปุ่ม
+function lgCounts(k){
+  const S=LGSEL[k],saved=[...S];S.clear();
+  const sv={};
+  if(k==='ov'){sv.cur=getV('ov-cur');sv.st=ovStatFilter;setV('ov-cur','');ovStatFilter='';}
+  else if(k==='mna'){sv.cur=getV('mna-cur');sv.st=mnaStatFilter;setV('mna-cur','');mnaStatFilter='';}
+  else{sv.upd=getV(k+'-upd');setV(k+'-upd','');}
+  let f=[];
+  try{f=LG_FILT[k]();}finally{
+    saved.forEach(v=>S.add(v));
+    if(k==='ov'){setV('ov-cur',sv.cur);ovStatFilter=sv.st;}
+    else if(k==='mna'){setV('mna-cur',sv.cur);mnaStatFilter=sv.st;}
+    else setV(k+'-upd',sv.upd);
+  }
+  const c={};f.forEach(x=>{const q=lgKey(k,x);c[q]=(c[q]||0)+1;});
+  c.__all=f.length;return c;
+}
+function lgMerged(k){
+  const S=LGSEL[k];
+  if(!S.size){const ov=lgOldVals(k);lgClearOld(k);ov.forEach(v=>S.add(v));}else lgClearOld(k);
+  if(LG_DONE.every(v=>S.has(v)))LG_DONE.forEach(v=>S.delete(v));else LG_DONE.forEach(v=>S.add(v));
+  LG_REN[k]();
+}
 function lgSync(k){
   const el=document.getElementById(k+'Legend');if(!el)return;
+  if((k==='ov'||k==='mna')&&!el.querySelector('[data-m]')){
+    const b=document.createElement('button');b.type='button';b.setAttribute('data-m','1');b.setAttribute('data-st','__DONE__');
+    b.innerHTML='<i style="background:#7C3AED"></i>เสร็จสิ้น (รวม)<b class="lgn"></b>';
+    const ref=[...el.querySelectorAll('button')].find(x=>x.getAttribute('data-st')==='ขอเบิกเงินค่าจ้าง');
+    if(ref)ref.after(b);else el.appendChild(b);
+  }
+  if(!el.querySelector('.lgtot')){const t=document.createElement('span');t.className='lgtot';el.prepend(t);}
+  if(!el.dataset.mh){el.dataset.mh=1;const o=el.onclick;el.onclick=e=>{const b=e.target.closest('button[data-m]');if(b){lgMerged(k);return;}if(o)o(e);};}
+  const C=lgCounts(k);
+  el.querySelector('.lgtot').innerHTML='ทั้งหมด <b>'+C.__all.toLocaleString()+'</b>';
   let any=false;
   el.querySelectorAll('button').forEach(b=>{
-    const st=b.getAttribute('data-st'),on=LGSEL[k].has(st)||lgOld(k,st),col=bxColor(st);
+    const isM=b.hasAttribute('data-m'),st=b.getAttribute('data-st');
+    const n=isM?LG_DONE.reduce((a,v)=>a+(C[v]||0),0):(C[st]||0);
+    let nb=b.querySelector('.lgn');if(!nb){nb=document.createElement('b');nb.className='lgn';b.appendChild(nb);}
+    nb.textContent=n.toLocaleString();b.classList.toggle('z',n===0);
+    const on=isM?LG_DONE.every(v=>LGSEL[k].has(v)):(LGSEL[k].has(st)||lgOld(k,st)),col=isM?'#7C3AED':bxColor(st);
     b.classList.toggle('on',on);if(on)any=true;
     if(on){const m=/^#?([0-9a-f]{6})$/i.exec(col),L=m?(0.299*parseInt(m[1].slice(0,2),16)+0.587*parseInt(m[1].slice(2,4),16)+0.114*parseInt(m[1].slice(4,6),16)):0;
       b.style.background=col;b.style.borderColor=col;b.style.color=L>165?'#1e293b':'#fff';}
@@ -1250,22 +1290,6 @@ function renOv(){
   ovMoreBadge();
   // KPI
   const t=f.length||1;
-  const ks=[
-    {i:'📋',l:'รายการทั้งหมด',s:'',fld:'',v:f.length,p:'สัญญา',c:'#1D5BD8'},
-    {i:'⚠️',l:'ไม่ดำเนินการ',s:'ไม่ดำเนินการ',fld:'status',v:f.filter(x=>x.status==='ไม่ดำเนินการ').length,p:`${(f.filter(x=>x.status==='ไม่ดำเนินการ').length/t*100).toFixed(1)}% ⚠`,c:'#DC2626'},
-    {i:'🔧',l:'ดำเนินการซ่อม',s:'ดำเนินการซ่อม',fld:'update',v:f.filter(x=>x.update==='ดำเนินการซ่อม').length,p:`${(f.filter(x=>x.update==='ดำเนินการซ่อม').length/t*100).toFixed(1)}%`,c:'#059669'},
-    {i:'📦',l:'รอการจัดจ้าง',s:'รอการจัดจ้าง',fld:'update',v:f.filter(x=>x.update==='รอการจัดจ้าง').length,p:`${(f.filter(x=>x.update==='รอการจัดจ้าง').length/t*100).toFixed(1)}%`,c:'#D97706'},
-    {i:'🏁',l:'เสร็จสิ้น (รวม)',s:DONE_MERGED,fld:'update',v:f.filter(x=>x.update==='ดำเนินการเสร็จสิ้น'||x.update==='ขอเบิกเงินค่าจ้าง').length,p:`${(f.filter(x=>x.update==='ดำเนินการเสร็จสิ้น'||x.update==='ขอเบิกเงินค่าจ้าง').length/t*100).toFixed(1)}%`,c:'#7C3AED'},
-  ];
-  document.getElementById('kRow').innerHTML=ks.map(k=>{
-    const isSel=k.fld==='status'?ovStatFilter===k.s:(k.fld==='update'?getV('ov-cur')===k.s:false);
-    return`
-    <div class="kcard ${k.s&&isSel?'sel':''} ${!k.s?'no-click':''}" style="--kc:${k.c}"
-      onclick="${k.s?`ovKpiClick('${k.s}','${k.fld}')`:''}" title="${k.s?'คลิกเพื่อ filter':'ทั้งหมด'}">
-      <div class="khead"><div class="kicon">${k.i}</div><div class="klbl">${k.l}</div></div>
-      <div class="kval">${k.v.toLocaleString()}</div><div class="ksub">${k.p}</div>
-    </div>`;
-  }).join('');
   // Bar charts
   const deps=['มบ.','ตบ.1','ตบ.2'];
   const bps=uniq(AF,'bp');
@@ -1406,15 +1430,6 @@ function renOvNA(){
   renderChips('ovna',OVNA_CHIP_CFG,'ovna-chips',lgChip('ovna')+bxChip('ovna'));bxMoreBadge('ovna');bxRender('ovna');
   // KPI cards — grouped by dept, clickable
   const deps=['มบ.','ตบ.1','ตบ.2'];
-  document.getElementById('ovnaKRow').innerHTML=[
-    {i:'🔶',l:'ทั้งหมด',v:f.length,p:'รายการ',c:'#D97706',k:'all'},
-    ...deps.map(d=>{const c=f.filter(x=>x.dept===d).length;
-      return{i:'🏢',l:`กอง ${d}`,v:c,p:`${(c/t*100).toFixed(1)}%`,c:DC[d],k:d};})
-  ].map(k=>`<div class="kcard ${getV('ovna-dept')===k.k&&k.k!=='all'?'sel':''}" style="--kc:${k.c}"
-    onclick="ovnaKpiClick('${k.k}')">
-    <div class="khead"><div class="kicon">${k.i}</div><div class="klbl">${k.l}</div></div>
-    <div class="kval">${k.v.toLocaleString()}</div><div class="ksub">${k.p}</div>
-  </div>`).join('');
   // Pie & progress — based on filtered data
   const updCnt=cb(f,'update');
   const sorted=Object.entries(updCnt).sort((a,b)=>b[1]-a[1]);
@@ -1530,15 +1545,6 @@ function renNA(){
   renderChips('na',NA_CHIP_CFG,'na-chips',lgChip('na')+bxChip('na'));bxMoreBadge('na');
   // KPI cards — grouped by dept, clickable
   const deps=['มบ.','ตบ.1','ตบ.2'];
-  document.getElementById('naKRow').innerHTML=[
-    {i:'⚠️',l:'ทั้งหมด',v:f.length,p:'รายการ',c:'#DC2626',k:'all'},
-    ...deps.map(d=>{const c=f.filter(x=>x.dept===d).length;
-      return{i:'🏢',l:`กอง ${d}`,v:c,p:`${(c/t*100).toFixed(1)}%`,c:DC[d],k:d};})
-  ].map(k=>`<div class="kcard ${getV('na-dept')===k.k&&k.k!=='all'?'sel':''}" style="--kc:${k.c}"
-    onclick="naKpiClick('${k.k}')">
-    <div class="khead"><div class="kicon">${k.i}</div><div class="klbl">${k.l}</div></div>
-    <div class="kval">${k.v.toLocaleString()}</div><div class="ksub">${k.p}</div>
-  </div>`).join('');
   bxRender('na');
   renNextList(f,'na');renUpdList(f,'na');
   // Table
@@ -1664,22 +1670,6 @@ function renMNA(){
   renderChips('mna',MNA_CHIP_CFG,'mna-chips',(mnaStatFilter?`<span class="chip chip-red">สถานะ: ${mnaStatFilter}<span class="chip-x" onclick="chipClear('','mnaStatClear')">✕</span></span>`:'')+lgChip('mna')+bxChip('mna'));bxMoreBadge('mna');bxRender('mna');
   // KPI
   const t=f.length||1;
-  const ks=[
-    {i:'📋',l:'รายการทั้งหมด',s:'',fld:'',v:f.length,p:'สัญญา',c:'#1D5BD8'},
-    {i:'⚠️',l:'ไม่ดำเนินการ',s:'ไม่ดำเนินการ',fld:'status',v:f.filter(x=>x.status==='ไม่ดำเนินการ').length,p:`${(f.filter(x=>x.status==='ไม่ดำเนินการ').length/t*100).toFixed(1)}% ⚠`,c:'#DC2626'},
-    {i:'🔧',l:'ดำเนินการซ่อม',s:'ดำเนินการซ่อม',fld:'update',v:f.filter(x=>x.update==='ดำเนินการซ่อม').length,p:`${(f.filter(x=>x.update==='ดำเนินการซ่อม').length/t*100).toFixed(1)}%`,c:'#059669'},
-    {i:'📦',l:'รอการจัดจ้าง',s:'รอการจัดจ้าง',fld:'update',v:f.filter(x=>x.update==='รอการจัดจ้าง').length,p:`${(f.filter(x=>x.update==='รอการจัดจ้าง').length/t*100).toFixed(1)}%`,c:'#D97706'},
-    {i:'🏁',l:'เสร็จสิ้น (รวม)',s:DONE_MERGED,fld:'update',v:f.filter(x=>x.update==='ดำเนินการเสร็จสิ้น'||x.update==='ขอเบิกเงินค่าจ้าง').length,p:`${(f.filter(x=>x.update==='ดำเนินการเสร็จสิ้น'||x.update==='ขอเบิกเงินค่าจ้าง').length/t*100).toFixed(1)}%`,c:'#7C3AED'},
-  ];
-  document.getElementById('mnaKRow').innerHTML=ks.map(k=>{
-    const isSel=k.fld==='status'?mnaStatFilter===k.s:(k.fld==='update'?getV('mna-cur')===k.s:false);
-    return`
-    <div class="kcard ${k.s&&isSel?'sel':''} ${!k.s?'no-click':''}" style="--kc:${k.c}"
-      onclick="${k.s?`mnaKpiClick('${k.s}','${k.fld}')`:''}" title="${k.s?'คลิกเพื่อ filter':'ทั้งหมด'}">
-      <div class="khead"><div class="kicon">${k.i}</div><div class="klbl">${k.l}</div></div>
-      <div class="kval">${k.v.toLocaleString()}</div><div class="ksub">${k.p}</div>
-    </div>`;
-  }).join('');
   // Bar charts
   const deps=['มบ.','ตบ.1','ตบ.2'];
   const bps=uniq(mnaBase(),'bp');
