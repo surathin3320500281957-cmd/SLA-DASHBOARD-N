@@ -312,6 +312,7 @@ tr.grand td{background:#C8D9F5 !important;font-weight:700;color:#0F2B6F;border-t
     <label>เลขที่หนังสือครั้งที่ 2:</label><select id="ov-doc2" onchange="renOv()"><option value="">ทั้งหมด</option><option value="มี">มี</option><option value="ไม่มี">ไม่มี</option></select>
   </div>
   <div class="chips-row" id="ov-chips"></div>
+  <div class="krow k4" id="kRow"></div>
   <div class="bxsec">
     <div class="bxhead"><div class="ctit" style="margin:0;">สาขา <span class="chint">— กดกล่องเพื่อเลือกสาขา (เลือกได้หลายแห่ง) · ตัวเลขตามตัวกรองปัจจุบัน · กดแถบสีกองเพื่อกรองทั้งกอง</span></div>
       <button type="button" class="fbtn fbtn-clr" id="ov-bx-clear" style="display:none;" onclick="ovSelClear()">✕ ล้างที่เลือก</button></div>
@@ -391,6 +392,7 @@ tr.grand td{background:#C8D9F5 !important;font-weight:700;color:#0F2B6F;border-t
     <label>หมายเหตุ:</label><select id="ovna-note" onchange="renOvNA()"><option value="">ทั้งหมด</option><option value="มีหมายเหตุ">มีหมายเหตุ</option><option value="ไม่มีหมายเหตุ">ไม่มีหมายเหตุ</option></select>
       </div>
   <div class="chips-row" id="ovna-chips"></div>
+  <div class="krow k4" id="ovnaKRow"></div>
   <div class="bxsec">
     <div class="bxhead"><div class="ctit" style="margin:0;">สาขา <span class="chint">— กดกล่องเพื่อเลือกสาขา (เลือกได้หลายแห่ง) · ตัวเลขตามตัวกรองปัจจุบัน · กดแถบสีกองเพื่อกรองทั้งกอง</span></div>
       <button type="button" class="fbtn fbtn-clr" id="ovna-bx-clear" style="display:none;" onclick="bxClearSel('ovna')">✕ ล้างที่เลือก</button></div>
@@ -459,6 +461,7 @@ tr.grand td{background:#C8D9F5 !important;font-weight:700;color:#0F2B6F;border-t
     <label>เช็คสถานะซ่อมหลังสุด:</label><select id="na-ck" onchange="renNA()"><option value="">ทั้งหมด</option></select>
       </div>
   <div class="chips-row" id="na-chips"></div>
+  <div class="krow k4" id="naKRow"></div>
   <!-- KPI cards for NA tab -->
   <div class="bxsec">
     <div class="bxhead"><div class="ctit" style="margin:0;">สาขา <span class="chint">— กดกล่องเพื่อเลือกสาขา (เลือกได้หลายแห่ง) · ตัวเลขตามตัวกรองปัจจุบัน · กดแถบสีกองเพื่อกรองทั้งกอง</span></div>
@@ -547,6 +550,7 @@ tr.grand td{background:#C8D9F5 !important;font-weight:700;color:#0F2B6F;border-t
     <label>เลขที่หนังสือครั้งที่ 2:</label><select id="mna-doc2" onchange="renMNA()"><option value="">ทั้งหมด</option><option value="มี">มี</option><option value="ไม่มี">ไม่มี</option></select>
       </div>
   <div class="chips-row" id="mna-chips"></div>
+  <div class="krow k4" id="mnaKRow"></div>
   <div class="bxsec">
     <div class="bxhead"><div class="ctit" style="margin:0;">สาขา <span class="chint">— กดกล่องเพื่อเลือกสาขา (เลือกได้หลายแห่ง) · ตัวเลขตามตัวกรองปัจจุบัน · กดแถบสีกองเพื่อกรองทั้งกอง</span></div>
       <button type="button" class="fbtn fbtn-clr" id="mna-bx-clear" style="display:none;" onclick="bxClearSel('mna')">✕ ล้างที่เลือก</button></div>
@@ -1052,6 +1056,21 @@ function lgChip(k){
   const nm=[...S].map(n=>bxEsc(n));
   return `<span class="chip chip-red">สถานะ (${S.size}): ${nm.length>2?nm.slice(0,2).join(', ')+' +'+(nm.length-2):nm.join(', ')}<span class="chip-x" onclick="chipClear('','lgClr_${k}')">✕</span></span>`;
 }
+const DCARD={ov:{i:'📋',c:'#1D5BD8'},ovna:{i:'🔶',c:'#D97706'},na:{i:'⚠️',c:'#DC2626'},mna:{i:'📋',c:'#1D5BD8'}};
+const DCARD_REN={ov:()=>ovDeptChange(),ovna:()=>ovnaDeptChange(),na:()=>naDeptChange(),mna:()=>mnaDeptChange()};
+function renDeptCards(k,f){
+  const el=document.getElementById(k==='ov'?'kRow':k+'KRow');if(!el)return;
+  const t=f.length||1,cur=getV(k+'-dept'),cf=DCARD[k];
+  const cards=[{l:'ทั้งหมด',v:f.length,p:'รายการ',c:cf.c,i:cf.i,d:''}].concat(['มบ.','ตบ.1','ตบ.2'].map(d=>{const c=f.filter(x=>x.dept===d).length;return{l:'กอง '+d,v:c,p:(c/t*100).toFixed(1)+'%',c:DC[d],i:'🏢',d:d};}));
+  el.innerHTML=cards.map(c=>`<div class="kcard ${c.d&&cur===c.d?'sel':''}" style="--kc:${c.c}" onclick="deptCardClick('${k}','${c.d}')" title="${c.d?'คลิกเพื่อกรองกอง (คลิกซ้ำเพื่อยกเลิก)':'ล้างตัวกรองกอง'}">
+    <div class="khead"><div class="kicon">${c.i}</div><div class="klbl">${c.l}</div></div>
+    <div class="kval">${c.v.toLocaleString()}</div><div class="ksub">${c.p}</div></div>`).join('');
+}
+function deptCardClick(k,d){
+  const cur=getV(k+'-dept');
+  setV(k+'-dept',(!d||cur===d)?'':d);
+  DCARD_REN[k]();
+}
 const LG_FILT={ov:()=>ovFiltered(true),ovna:()=>ovnaFiltered(true),na:()=>naFiltered(true),mna:()=>mnaFiltered(true)};
 const LG_DONE=['ดำเนินการเสร็จสิ้น','ขอเบิกเงินค่าจ้าง'];
 // นับจำนวนต่อสถานะ: ใช้ตัวกรองอื่นทั้งหมดยกเว้นสถานะ (ปุ่ม/ดรอปดาวน์/การ์ดเดิม) และการเลือกกล่องสาขา — เพื่อให้ตัวเลขบนปุ่มไม่หายเมื่อเลือกปุ่ม
@@ -1290,6 +1309,7 @@ function renOv(){
   ovMoreBadge();
   // KPI
   const t=f.length||1;
+  renDeptCards('ov',f);
   // Bar charts
   const deps=['มบ.','ตบ.1','ตบ.2'];
   const bps=uniq(AF,'bp');
@@ -1428,6 +1448,7 @@ function renOvNA(){
   document.getElementById('ovna-cnt').textContent=`แสดง ${f.length} รายการ`;
   document.getElementById('tb-ovna').textContent=ovnaBase().length;
   renderChips('ovna',OVNA_CHIP_CFG,'ovna-chips',lgChip('ovna')+bxChip('ovna'));bxMoreBadge('ovna');bxRender('ovna');
+  renDeptCards('ovna',f);
   // KPI cards — grouped by dept, clickable
   const deps=['มบ.','ตบ.1','ตบ.2'];
   // Pie & progress — based on filtered data
@@ -1543,6 +1564,7 @@ function renNA(){
   document.getElementById('na-cnt').textContent=`แสดง ${f.length} รายการ`;
   document.getElementById('tb-na').textContent=naBase().length;
   renderChips('na',NA_CHIP_CFG,'na-chips',lgChip('na')+bxChip('na'));bxMoreBadge('na');
+  renDeptCards('na',f);
   // KPI cards — grouped by dept, clickable
   const deps=['มบ.','ตบ.1','ตบ.2'];
   bxRender('na');
@@ -1670,6 +1692,7 @@ function renMNA(){
   renderChips('mna',MNA_CHIP_CFG,'mna-chips',(mnaStatFilter?`<span class="chip chip-red">สถานะ: ${mnaStatFilter}<span class="chip-x" onclick="chipClear('','mnaStatClear')">✕</span></span>`:'')+lgChip('mna')+bxChip('mna'));bxMoreBadge('mna');bxRender('mna');
   // KPI
   const t=f.length||1;
+  renDeptCards('mna',f);
   // Bar charts
   const deps=['มบ.','ตบ.1','ตบ.2'];
   const bps=uniq(mnaBase(),'bp');
